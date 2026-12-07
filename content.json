@@ -20,7 +20,7 @@
   },
   {
    "type": "toc",
-   "bg": "#F2F2F0",
+   "bg": "#F2F2F2",
    "kicker": "PORTFOLIO 2026",
    "title": "CONTENTS",
    "cn": "目錄",
@@ -518,7 +518,7 @@
    "chip": "GRAPHIC",
    "lab": "PORTFOLIO",
    "accent": "#1F44B8",
-   "acc2": "#CFCEC2",
+   "acc2": "#D0D0D0",
    "chap": {
     "n": "02",
     "en": "GRAPHIC",
@@ -551,8 +551,8 @@
    "gold": "#AF8057",
    "series": "HOLIDAY SERIES",
    "deco": "marks",
-   "wave": "#F1EBE5",
-   "wave2": "#E9E0D9",
+   "wave": "#EFEFEF",
+   "wave2": "#E9E9E9",
    "title": "節日營業公告",
    "en": "Holiday Notice Series.",
    "lead": "以節日營業資訊為核心，依不同節慶調整色彩、字體與插畫，兼顧品牌一致性與資訊傳達。",
@@ -570,7 +570,7 @@
       "#1E3954",
       "#872A30",
       "#CCAE8D",
-      "#FBF2ED"
+      "#F9F9F9"
      ]
     },
     {
@@ -582,7 +582,7 @@
       "#A92C29",
       "#BA4E48",
       "#E3B566",
-      "#FDF4EC"
+      "#FAFAFA"
      ]
     }
    ]
@@ -592,7 +592,7 @@
    "side": "L",
    "lab": "PORTFOLIO",
    "accent": "#17694E",
-   "bandbg": "#E0E0D8",
+   "bandbg": "#E0E0E0",
    "deco": "marks",
    "chap": {
     "n": "03",
@@ -658,7 +658,7 @@
    "side": "R",
    "lab": "PORTFOLIO",
    "accent": "#17694E",
-   "bandbg": "#E0E0D8",
+   "bandbg": "#E0E0E0",
    "deco": "marks",
    "chap": {
     "n": "03",
