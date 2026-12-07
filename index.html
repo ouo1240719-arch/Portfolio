@@ -2531,9 +2531,16 @@ function buildBook(){
   bookEl.querySelectorAll('.pg').forEach(function(e){e.style.transform='scale('+s.scale+')';});
   pf=new St.PageFlip(bookEl,{width:s.w,height:s.h,size:'fixed',showCover:true,usePortrait:true,
     drawShadow:true,maxShadowOpacity:.4,flippingTime:650,clickEventForward:['a','button'],
-    mobileScrollSupport:false,swipeDistance:24});
+    mobileScrollSupport:false,swipeDistance:24,showPageCorners:false});
   pf.loadFromHTML(bookEl.querySelectorAll('.page'));
   window.pfRef=pf;
+  /* 取消拖曳翻頁：停用函式庫的拖曳起始，改由點擊決定翻頁（右半翻下一頁、左半翻上一頁） */
+  if(typeof pf.startUserTouch==='function'){ pf.startUserTouch=function(){}; }
+  bookEl.addEventListener('click',function(e){
+    if(e.target.closest('a,button,video,input,select,textarea,label,[data-go],[data-full],[data-seek],.vslot,.vfilm,.nv,.tc__row,.wb,.shots,.wall,.lb,.stk,.tabs')) return;
+    var r=bookEl.getBoundingClientRect();
+    if(e.clientX>r.left+r.width/2){ pf.flipNext(); } else { pf.flipPrev(); }
+  });
   fitBig(bookEl);
   wireVideos(bookEl);
   wireStacks(bookEl);

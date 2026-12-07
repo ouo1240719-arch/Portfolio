@@ -144,7 +144,7 @@ window.DEFAULT_CONTENT = {
       {tab:"11月", img:"sc-11-n-t.jpg", color:"#C89A2A", cap:"11月・銀杏主題"},
       {tab:"12月", img:"sc-12-n-t.jpg", color:"#1C6B4F", cap:"12月・聖誕主題"}],
      hint:"滑過會浮起來，點一下放大看完整課表"},
-    {type:"cases", chip:"DESIGN CONCEPT", lab:"GRAPHIC", accent:"#D2500F", deco:"full", chap:{n:"02", en:"GRAPHIC", cn:"視覺設計", c:"#B45F34"},
+    {type:"cases", chip:"DESIGN CONCEPT", lab:"GRAPHIC", accent:"#D2500F", deco:"marks", chap:{n:"02", en:"GRAPHIC", cn:"視覺設計", c:"#B45F34"},
      title:"隨季節變化，延續系列風格",
      meta:"以固定資訊架構為基礎，融入季節色彩與主題元素，讓每期課表兼具一致性與獨特性。",
      paletteNo:"01", paletteLab:"季節配色與視覺延伸",
