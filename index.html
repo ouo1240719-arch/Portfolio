@@ -586,7 +586,7 @@ body.editing .stage{display:none}
 .dt__t{font-family:var(--sans);font-size:29px;font-weight:900;line-height:1.24;letter-spacing:.02em;
  color:var(--ink);margin:20px 0 0}
 .dt__m{font-size:10.5px;letter-spacing:.14em;color:var(--grey);margin:11px 0 0}
-.dt__grid{display:grid;grid-template-columns:1fr 1fr;gap:28px 22px;margin-top:32px}
+.dt__grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:18px 22px;margin-top:26px;margin-bottom:14px}
 .dt__c{display:block;border-top:1.5px solid var(--ink);padding-top:13px}
 .dt__hd{display:flex;align-items:flex-start;gap:10px}
 .dt__n{font-family:var(--display);font-weight:400;font-size:33px;line-height:.9;
@@ -604,7 +604,7 @@ body.editing .stage{display:none}
 .dt__c li:first-child{margin-top:0}
 .dt__c li::before{content:"";position:absolute;left:0;top:.62em;width:3.5px;height:3.5px;
  background:var(--blue)}
-.dt__sum{margin-top:auto;padding-top:14px;border-top:1px solid var(--ink);
+.dt__sum{margin-top:auto;margin-bottom:30px;padding-top:14px;border-top:1px solid var(--ink);
  font-size:11px;line-height:1.7;font-weight:700;color:var(--ink);letter-spacing:.02em}
 .wrow{display:grid;grid-template-columns:62px 1fr;gap:10px 14px;align-items:center;padding:13px 0;border-bottom:1px dotted var(--rule)}
 .wrow:last-of-type{border-bottom:0}
@@ -2531,14 +2531,22 @@ function buildBook(){
   bookEl.querySelectorAll('.pg').forEach(function(e){e.style.transform='scale('+s.scale+')';});
   pf=new St.PageFlip(bookEl,{width:s.w,height:s.h,size:'fixed',showCover:true,usePortrait:true,
     drawShadow:true,maxShadowOpacity:.4,flippingTime:650,clickEventForward:['a','button'],
-    mobileScrollSupport:false,swipeDistance:24,showPageCorners:false});
+    mobileScrollSupport:false,swipeDistance:24,showPageCorners:false,disableFlipByClick:true});
   pf.loadFromHTML(bookEl.querySelectorAll('.page'));
   window.pfRef=pf;
   /* 取消拖曳翻頁：停用函式庫的拖曳起始，改由點擊決定翻頁（右半翻下一頁、左半翻上一頁） */
-  if(typeof pf.startUserTouch==='function'){ pf.startUserTouch=function(){}; }
+  /* 拖曳翻頁只在書頁四個角落的範圍內啟動（約 110 單位），中間區域點擊才翻頁 */
+  var CORNER=110;
+  if(pf.flipController){ pf.flipController.isPointOnCorners=function(t){
+    var e=this.getBoundsRect(), n=this.render.convertToBook(t);
+    return n.x>0&&n.y>0&&n.x<e.width&&n.y<e.height&&(n.x<CORNER||n.x>e.width-CORNER)&&(n.y<CORNER||n.y>e.height-CORNER);
+  }; }
   bookEl.addEventListener('click',function(e){
     if(e.target.closest('a,button,video,input,select,textarea,label,[data-go],[data-full],[data-seek],.vslot,.vfilm,.nv,.tc__row,.wb,.shots,.wall,.lb,.stk,.tabs')) return;
     var r=bookEl.getBoundingClientRect();
+    var bw=(pf.getBoundsRect&&pf.getBoundsRect().width)||r.width, z=CORNER*(r.width/bw);
+    var inC=(e.clientX-r.left<z||r.right-e.clientX<z)&&(e.clientY-r.top<z||r.bottom-e.clientY<z);
+    if(inC) return;
     if(e.clientX>r.left+r.width/2){ pf.flipNext(); } else { pf.flipPrev(); }
   });
   fitBig(bookEl);
@@ -2589,12 +2597,20 @@ function buildBook(){
   });
   var jump=document.getElementById('jump'); jump.innerHTML='';
   var ph=document.createElement('option'); ph.value=''; ph.textContent='跳到章節'; jump.appendChild(ph);
-  var NAV={cover:'封面',profile:'關於我',duties:'負責範圍',about:'關於我'};
-  data.pages.forEach(function(p,i){
-    if(['cover','profile','duties','contents','about','divider','skills','back'].indexOf(p.type)<0) return;
-    var o=document.createElement('option'); o.value=i;
-    o.textContent=NAV[p.type]||p.title||p.type;
+  /* 下拉選單與目錄一致：封面 + 目錄中的每個章節（頁碼依目錄的對應規則計算） */
+  function addJump(idx,label){
+    var o=document.createElement('option'); o.value=idx;
+    o.textContent=label+' · '+String(idx+1).padStart(2,'0');
     jump.appendChild(o);
+  }
+  addJump(0,'封面');
+  var tocP=null; data.pages.forEach(function(q){ if(!tocP&&q.type==='toc') tocP=q; });
+  ((tocP&&tocP.chapters)||[]).forEach(function(c){
+    var f=c.find||{}, n=-1;
+    data.pages.forEach(function(q,k){
+      if(n<0&&q.type===f.type&&(!f.side||q.side===f.side)) n=k;
+    });
+    if(n>=0) addJump(n,c.en||'');
   });
   document.getElementById('barName').textContent=data.meta.barName;
   document.getElementById('barRole').textContent=data.meta.barRole;
@@ -2893,7 +2909,11 @@ function boot(src){
   });
   document.getElementById('prev').addEventListener('click',function(){pf&&pf.flipPrev();});
   document.getElementById('next').addEventListener('click',function(){pf&&pf.flipNext();});
-  document.getElementById('jump').addEventListener('change',function(){if(this.value!==''&&pf)pf.turnToPage(parseInt(this.value,10));});
+  /* 下拉選單聚焦時，方向鍵不改變選項，而是交給翻頁使用 */
+document.getElementById('jump').addEventListener('keydown',function(e){
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='ArrowDown'){ e.preventDefault(); this.blur(); }
+});
+document.getElementById('jump').addEventListener('change',function(){if(this.value!==''&&pf)pf.turnToPage(parseInt(this.value,10));});
   document.addEventListener('keydown',function(e){
     if(document.body.classList.contains('editing'))return;
     if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
