@@ -2569,6 +2569,7 @@ function buildBook(){
     });
   }
   pf.on('flip',function(e){
+    var jm=document.getElementById('jump'); if(jm) jm.value='';
     document.getElementById('pos').textContent=(e.data+1)+' / '+n;
     markSeen(e.data);
     setTimeout(recenter,20);
@@ -2580,6 +2581,7 @@ function buildBook(){
     if(st.data==='read'){ setTimeout(recenter,20); setTimeout(placeVideo,40); }
   });
   var jump=document.getElementById('jump'); jump.innerHTML='';
+  var ph=document.createElement('option'); ph.value=''; ph.textContent='跳到章節'; jump.appendChild(ph);
   var NAV={cover:'封面',profile:'關於我',duties:'負責範圍',about:'關於我'};
   data.pages.forEach(function(p,i){
     if(['cover','profile','duties','contents','about','divider','skills','back'].indexOf(p.type)<0) return;
@@ -2884,7 +2886,7 @@ function boot(src){
   });
   document.getElementById('prev').addEventListener('click',function(){pf&&pf.flipPrev();});
   document.getElementById('next').addEventListener('click',function(){pf&&pf.flipNext();});
-  document.getElementById('jump').addEventListener('change',function(){pf&&pf.turnToPage(parseInt(this.value,10));});
+  document.getElementById('jump').addEventListener('change',function(){if(this.value!==''&&pf)pf.turnToPage(parseInt(this.value,10));});
   document.addEventListener('keydown',function(e){
     if(document.body.classList.contains('editing'))return;
     if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
