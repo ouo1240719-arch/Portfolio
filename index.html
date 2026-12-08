@@ -2531,7 +2531,7 @@ function buildBook(){
   bookEl.querySelectorAll('.pg').forEach(function(e){e.style.transform='scale('+s.scale+')';});
   pf=new St.PageFlip(bookEl,{width:s.w,height:s.h,size:'fixed',showCover:true,usePortrait:true,
     drawShadow:true,maxShadowOpacity:.4,flippingTime:650,clickEventForward:['a','button'],
-    mobileScrollSupport:false,swipeDistance:24,showPageCorners:false,disableFlipByClick:true});
+    mobileScrollSupport:false,swipeDistance:24,showPageCorners:false});
   pf.loadFromHTML(bookEl.querySelectorAll('.page'));
   window.pfRef=pf;
   /* 取消拖曳翻頁：停用函式庫的拖曳起始，改由點擊決定翻頁（右半翻下一頁、左半翻上一頁） */
@@ -2541,8 +2541,19 @@ function buildBook(){
     var e=this.getBoundsRect(), n=this.render.convertToBook(t);
     return n.x>0&&n.y>0&&n.x<e.width&&n.y<e.height&&(n.x<CORNER||n.x>e.width-CORNER)&&(n.y<CORNER||n.y>e.height-CORNER);
   }; }
+  /* 只有按在書角範圍內才能拖曳翻頁；其餘位置的點擊由下方的點擊處理翻頁（手機按鈕不受影響） */
+  if(pf.flipController&&typeof pf.startUserTouch==='function'){
+    var _startTouch=pf.startUserTouch;
+    pf.startUserTouch=function(t){
+      if(this.flipController.isPointOnCorners(t)) return _startTouch.apply(this,arguments);
+      this.isUserTouch=false;
+    };
+  }
+  var downX=0,downY=0,downCorner=false;
+  bookEl.addEventListener('mousedown',function(e){ downX=e.clientX; downY=e.clientY; downCorner=!!pf.isUserTouch; });
   bookEl.addEventListener('click',function(e){
     if(e.target.closest('a,button,video,input,select,textarea,label,[data-go],[data-full],[data-seek],.vslot,.vfilm,.nv,.tc__row,.wb,.shots,.wall,.lb,.stk,.tabs')) return;
+    if(!downCorner&&Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>6) return;
     var r=bookEl.getBoundingClientRect();
     var bw=(pf.getBoundsRect&&pf.getBoundsRect().width)||r.width, z=CORNER*(r.width/bw);
     var inC=(e.clientX-r.left<z||r.right-e.clientX<z)&&(e.clientY-r.top<z||r.bottom-e.clientY<z);
