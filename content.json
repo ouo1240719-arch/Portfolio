@@ -531,10 +531,14 @@
    "title": "AI 前導課程　招募海報",
    "sub": "設計策略・版面編排・插圖方向・文案",
    "img": "print-ai-poster-t.jpg",
-   "h": 404,
-   "cap": "AI 前導課程招募海報（A4 直式）",
+   "h": 300,
+   "cap": "AI 前導課程招募海報（版本 A）",
    "ovLab": "PROJECT OVERVIEW",
-   "ov": "六門課程的分校與日期整合為一張表，並以 AI 機器人角色強化主題，吸引學員報名。"
+   "ov": "六門課程的分校與日期整合為一張表，並以 AI 機器人角色強化主題，吸引學員報名。",
+   "labA": "版本 A",
+   "img2": "print-ai-poster-v2-t.jpg",
+   "labB": "版本 B",
+   "capB": "AI 前導課程招募海報（版本 B）"
   },
   {
    "type": "series",
